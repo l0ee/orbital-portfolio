@@ -64,6 +64,8 @@ class PreviewTests(unittest.TestCase):
         for path in [
             "/README.md",
             "/LICENSE",
+            "/docs/customization-guide.md",
+            "/docs/screenshots/hero-desktop.png",
             "/preview.py",
             "/test_preview.py",
             "/test_browser.cjs",
