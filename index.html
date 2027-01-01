@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101310" />
+    <meta name="description" content="Selected work, skills, and background." />
+    <title>Orbital Portfolio</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="site-config.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="shell load-notice" id="load-notice" role="status">
+      <p class="eyebrow">ORBITAL PORTFOLIO</p>
+      <p>This portfolio needs JavaScript to load the profile and projects.</p>
+      <p>If JavaScript is enabled, check that <code>site-config.js</code> is available and valid.</p>
+    </div>
+    <div id="site" hidden>
+      <a class="skip-link" href="#main">Skip to content</a>
+      <header class="site-header">
+        <div class="shell header-inner">
+          <a class="identity" id="brand-identity" href="#home">
+            <span class="monogram" id="brand-monogram"></span>
+            <span class="identity-caption" id="brand-caption"></span>
+          </a>
+          <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">
+            Menu <span aria-hidden="true">+</span>
+          </button>
+          <nav id="main-nav" class="navigation" aria-label="Main navigation"></nav>
+          <a class="header-cta" id="header-cta" href="#work"></a>
+        </div>
+      </header>
+
+      <main id="main" tabindex="-1">
+        <section class="hero shell" id="home" aria-labelledby="hero-title">
+          <div class="hero-topline">
+            <span class="eyebrow" id="hero-eyebrow"></span>
+            <span class="mono edition" id="hero-edition"></span>
+          </div>
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <p class="hero-intro" id="hero-intro"></p>
+              <h1 id="hero-title"></h1>
+              <p class="hero-role" id="hero-role"></p>
+              <p class="hero-description" id="hero-description"></p>
+              <a class="button button-lime" id="hero-cta" href="#work"></a>
+            </div>
+
+            <div class="hero-art" id="hero-art" role="group">
+              <div class="art-corner corner-top-left" aria-hidden="true"></div>
+              <div class="art-corner corner-bottom-right" aria-hidden="true"></div>
+              <div class="art-heading">
+                <span class="mono" id="art-heading"></span>
+                <button type="button" class="motion-toggle" aria-pressed="false">
+                  <span class="pause-symbol" aria-hidden="true">Ⅱ</span>
+                  <span class="motion-label">Pause motion</span>
+                </button>
+              </div>
+              <div class="orbital-stage">
+                <svg
+                  id="network-art"
+                  viewBox="0 0 600 540"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <radialGradient id="core-wash">
+                      <stop offset="0" stop-color="#c9f36a" stop-opacity=".13" />
+                      <stop offset="1" stop-color="#c9f36a" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <circle cx="300" cy="270" r="248" fill="url(#core-wash)" />
+                  <g class="orbit-guides" stroke="#40503b" stroke-width=".7">
+                    <circle cx="300" cy="270" r="222" stroke-dasharray="2 8" />
+                    <path d="M45 270H555M300 23V517" stroke-dasharray="2 9" />
+                    <ellipse
+                      cx="300"
+                      cy="270"
+                      rx="252"
+                      ry="80"
+                      transform="rotate(-31 300 270)"
+                    />
+                  </g>
+                  <g id="network-mesh"></g>
+                  <g class="art-static-core">
+                    <path
+                      d="M300 228 338 250V292L300 314 262 292V250Z"
+                      fill="#192017"
+                      stroke="#c9f36a"
+                    />
+                    <path
+                      d="M300 244 324 258V284L300 298 276 284V258Z"
+                      stroke="#c9f36a"
+                      stroke-opacity=".5"
+                    />
+                    <circle
+                      cx="300"
+                      cy="271"
+                      r="6"
+                      stroke="#e9f3df"
+                      stroke-width="2"
+                    />
+                  </g>
+                  <g
+                    class="orbit-coordinates"
+                    fill="#8d9b87"
+                    font-size="9"
+                    font-family="monospace"
+                  >
+                    <text x="18" y="277">01</text>
+                    <text x="568" y="277">02</text>
+                    <text x="294" y="20">N</text>
+                    <text x="294" y="534">S</text>
+                  </g>
+                </svg>
+              </div>
+              <div class="focus-controls" id="focus-controls" role="group" aria-label="Explore a focus"></div>
+              <p id="focus-description" class="art-description" aria-live="polite"></p>
+              <p class="art-footnote mono" id="art-footnote"></p>
+            </div>
+          </div>
+          <div class="hero-bottom">
+            <p id="hero-disciplines"></p>
+            <a href="#work" class="scroll-cue" id="hero-scroll"></a>
+          </div>
+        </section>
+
+        <section class="work-section section shell" id="work" aria-labelledby="work-title">
+          <div class="section-top">
+            <p class="eyebrow" id="work-eyebrow"></p>
+            <span class="mono section-note" id="work-note"></span>
+          </div>
+          <div class="section-heading">
+            <h2 id="work-title"></h2>
+            <p id="work-description"></p>
+          </div>
+          <div class="work-filter" id="work-filter" role="group" aria-label="Filter projects">
+            <p id="filter-status" class="sr-only" aria-live="polite"></p>
+          </div>
+          <div class="project-grid" id="project-grid"></div>
+        </section>
+
+        <section class="expertise-section section" id="expertise" aria-labelledby="expertise-title">
+          <div class="shell">
+            <div class="section-top">
+              <p class="eyebrow" id="expertise-eyebrow"></p>
+              <span class="mono section-note" id="expertise-note"></span>
+            </div>
+            <div class="expertise-grid">
+              <div class="expertise-intro">
+                <h2 id="expertise-title"></h2>
+                <p id="expertise-description"></p>
+                <a class="text-link" id="expertise-link" href="#work"></a>
+                <div class="expertise-mark" aria-hidden="true">
+                  <span>+</span><span>+</span><span>+</span><span>+</span>
+                </div>
+              </div>
+              <div class="expertise-list" id="expertise-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="credentials-section section shell" id="credentials" aria-labelledby="credentials-title">
+          <div class="section-top">
+            <p class="eyebrow" id="credentials-eyebrow"></p>
+            <span class="mono section-note" id="credentials-note"></span>
+          </div>
+          <div class="section-heading">
+            <h2 id="credentials-title"></h2>
+            <p id="credentials-description"></p>
+          </div>
+          <div class="credential-grid" id="credential-grid"></div>
+          <p class="credential-note" id="credential-note"></p>
+        </section>
+
+        <section class="about-section section" id="about" aria-labelledby="about-title">
+          <div class="shell">
+            <div class="section-top">
+              <p class="eyebrow" id="about-eyebrow"></p>
+              <span class="mono section-note" id="about-note"></span>
+            </div>
+            <div class="about-grid">
+              <div>
+                <h2 id="about-title"></h2>
+                <div class="about-copy" id="about-copy"></div>
+                <div class="language-tags" id="language-tags"></div>
+              </div>
+              <div class="education-list" id="education-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="closing-section shell" id="contact" aria-labelledby="closing-title">
+          <p class="eyebrow" id="closing-eyebrow"></p>
+          <div class="closing-row">
+            <h2 id="closing-title"></h2>
+            <button type="button" class="profile-button" id="profile-button"
+              aria-haspopup="dialog" data-open-profile></button>
+          </div>
+          <div class="closing-bottom">
+            <div>
+              <p id="closing-summary"></p>
+              <nav class="closing-links" id="closing-links" aria-label="Contact links"></nav>
+            </div>
+            <a class="text-link" href="#home">Back to the top <span aria-hidden="true">↑</span></a>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer shell">
+        <a class="footer-name" id="footer-name" href="#home"></a>
+        <p id="footer-role"></p>
+        <span class="mono" id="footer-tagline"></span>
+      </footer>
+
+      <dialog id="case-dialog" aria-labelledby="case-title">
+        <div class="dialog-header">
+          <span class="mono">PROJECT NOTES</span>
+          <button type="button" class="dialog-close" aria-label="Close case study">
+            Close <span aria-hidden="true">×</span>
+          </button>
+        </div>
+        <div id="case-content" class="dialog-content"></div>
+      </dialog>
+      <dialog id="profile-dialog" aria-labelledby="profile-title">
+        <div class="dialog-header">
+          <span class="mono">AT A GLANCE</span>
+          <button type="button" class="dialog-close" aria-label="Close profile summary">
+            Close <span aria-hidden="true">×</span>
+          </button>
+        </div>
+        <div class="dialog-content">
+          <p class="eyebrow" id="profile-eyebrow"></p>
+          <h2 id="profile-title"></h2>
+          <p id="profile-summary"></p>
+          <button type="button" class="button button-lime" id="copy-profile">
+            <span id="copy-profile-label"></span>
+            <span aria-hidden="true">↗</span>
+          </button>
+          <p id="copy-status" class="copy-status" role="status"></p>
+        </div>
+      </dialog>
+    </div>
+  </body>
+</html>
