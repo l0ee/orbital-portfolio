@@ -47,6 +47,8 @@ To change colors or fonts, update the CSS custom properties under `:root` in [`s
 2. Replace the sample data in `site-config.js` and add your own links under `closing.links` or `credentials.items` if desired.
 3. In repository settings, open Pages, choose Deploy from a branch, and select `main` with `/ (root)`.
 
+`index.html` includes a `<meta http-equiv="Content-Security-Policy">` tag for static hosts such as GitHub Pages. Because browsers ignore `frame-ancestors` inside a meta tag, framing protection requires an HTTP response header (included by `preview.py` locally, or configured on a custom host or reverse proxy).
+
 ## Verification
 
 Standard-library preview tests and syntax checks:

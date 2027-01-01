@@ -1,9 +1,13 @@
 """Standard-library checks for the local preview's asset boundary."""
+import tempfile
 import threading
 import unittest
 from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
+from pathlib import Path
+from unittest import mock
 
+import preview
 from preview import Preview
 
 
@@ -69,6 +73,19 @@ class PreviewTests(unittest.TestCase):
         ]:
             with self.subTest(path=path):
                 self.assertEqual(self.request("GET", path)[0], 404)
+
+    def test_missing_and_symlinked_assets_return_404(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            outside = root.parent / f"{root.name}-outside.js"
+            outside.write_text("console.log('outside');", encoding="utf-8")
+            try:
+                (root / "site-config.js").symlink_to(outside)
+                with mock.patch.object(preview, "ROOT", root):
+                    self.assertEqual(self.request("GET", "/app.js")[0], 404)
+                    self.assertEqual(self.request("GET", "/site-config.js")[0], 404)
+            finally:
+                outside.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

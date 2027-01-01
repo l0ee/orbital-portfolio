@@ -32,10 +32,14 @@ class Preview(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         source = ROOT / asset[0]
-        if source.is_symlink() or source.resolve().parent != ROOT:
+        if source.is_symlink() or not source.is_file() or source.resolve().parent != ROOT:
             self.send_error(404)
             return
-        content = source.read_bytes()
+        try:
+            content = source.read_bytes()
+        except OSError:
+            self.send_error(404)
+            return
         self.send_response(200)
         self.send_header("Content-Type", asset[1])
         self.send_header("Content-Length", str(len(content)))

@@ -855,16 +855,18 @@
     font-size: 8px;
     line-height: 1.6;
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 12px;
+    gap: 4px 12px;
     color: var(--faint);
     margin-bottom: 20px;
   }
   .project-meta > span {
-    max-width: 75%;
+    max-width: 100%;
   }
   .project-meta time {
-    white-space: nowrap;
+    min-width: 0;
+    max-width: 100%;
   }
   .project-copy > h3 {
     font-size: clamp(27px, 2.7vw, 36px);

@@ -131,3 +131,47 @@ test("the supplied site opens from disk and the mobile menu works by keyboard", 
   assert.equal(await page.locator('a[href*="example.com"], a[href*="your-username"]').count(), 0);
   assert.doesNotMatch(await page.locator("#site").innerText(), /site-config\.js|Sample case study/i);
 });
+
+test("empty arrays, omitted closing sections, and long dates stay accessible and fit at 320px", async (t) => {
+  const page = await openPage(
+    t,
+    {
+      brand: { firstName: "Jordan", lastName: "Lee" },
+      work: {
+        projects: [
+          {
+            title: "Example",
+            titleLines: [],
+            meta: "SYSTEMS",
+            dateIso: "2026-10",
+            dateLabel: "OCTOBER 2026 EXTENDED MILESTONE ARCHIVE EDITION",
+            links: [{ label: "Contact", url: "#contact" }],
+            caseStudy: {},
+          },
+        ],
+      },
+    },
+    { viewport: { width: 320, height: 800 } },
+  );
+  assert.equal(await page.locator(".project-card h3").innerText(), "Example");
+  assert.equal(
+    await page.locator(".case-button").getAttribute("aria-label"),
+    "Explore case study: Example",
+  );
+  assert.equal(await page.locator("#contact").isVisible(), false);
+  assert.equal(await page.locator(".project-actions a").count(), 0);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  assert.equal(overflow, 0);
+
+  const withProfile = await openPage(t, {
+    brand: { firstName: "Jordan", lastName: "Lee" },
+    closing: { buttonLines: [] },
+    profileDialog: { summary: "Short profile." },
+  });
+  assert.equal(await withProfile.locator("#contact").isVisible(), true);
+  assert.match(await withProfile.locator("#profile-button").innerText(), /Get the/);
+  assert.equal(await withProfile.locator("#closing-title").isVisible(), false);
+  assert.equal(await withProfile.locator("#contact").getAttribute("aria-label"), "Contact");
+});

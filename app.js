@@ -10,6 +10,13 @@ function el(tag, className, text) {
   return node;
 }
 
+function nonEmptyLines(value) {
+  const list = (Array.isArray(value) ? value : value == null ? [] : [value])
+    .map((line) => String(line).trim())
+    .filter(Boolean);
+  return list.length ? list : null;
+}
+
 function appendLines(parent, lines) {
   if (!lines) return;
   const safeLines = Array.isArray(lines) ? lines : [lines];
@@ -429,8 +436,12 @@ function renderWork({ projects, filters = [], allFilterLabel = "All work" }) {
       }
       copy.append(meta);
     }
+    const titleLines =
+      nonEmptyLines(project.titleLines) ||
+      nonEmptyLines(project.title) ||
+      ["Untitled"];
     const title = el("h3");
-    appendLines(title, project.titleLines || project.title || "Untitled");
+    appendLines(title, titleLines);
     copy.append(title);
     if (project.summary) copy.append(el("p", "", project.summary));
     if (project.tags?.length) {
@@ -448,8 +459,12 @@ function renderWork({ projects, filters = [], allFilterLabel = "All work" }) {
       button.type = "button";
       button.dataset.case = project.id || String(index);
       button.setAttribute("aria-haspopup", "dialog");
-      const name = [project.titleLines || project.title].flat().join(" ");
-      button.setAttribute("aria-label", "Explore case study: " + (name || project.caseStudy.title));
+      const studyTitle =
+        typeof project.caseStudy.title === "string"
+          ? project.caseStudy.title.trim()
+          : "";
+      const name = titleLines.join(" ") || studyTitle || "Project notes";
+      button.setAttribute("aria-label", "Explore case study: " + name);
       button.append(decoration("↗"));
       button.addEventListener("click", () => openCaseStudy(project.caseStudy));
       actions.append(button);
@@ -492,12 +507,14 @@ function renderCredentials({ items, footnote }) {
     } else if (item.type) {
       card.append(el("span", "credential-type", item.type));
     }
-    const title = el("h3", item.titleLines ? "credential-long" : "");
-    appendLines(title, item.titleLines || item.title);
+    const titleLines = nonEmptyLines(item.titleLines);
+    const title = el("h3", titleLines ? "credential-long" : "");
+    appendLines(title, titleLines || nonEmptyLines(item.title));
     card.append(title);
-    if (item.subtitleLines?.length) {
+    const subtitleLines = nonEmptyLines(item.subtitleLines);
+    if (subtitleLines) {
       const subtitle = el("p");
-      appendLines(subtitle, item.subtitleLines);
+      appendLines(subtitle, subtitleLines);
       card.append(subtitle);
     }
     if (item.description) card.append(el("span", "credential-description", item.description));
@@ -526,9 +543,9 @@ function renderAbout({ paragraphs = [], languages = [], education = [], opportun
     const item = el("div", "education-item");
     if (entry.period) item.append(el("span", "mono", entry.period));
     const title = el("h3");
-    appendLines(title, entry.titleLines || entry.title);
+    appendLines(title, nonEmptyLines(entry.titleLines) || nonEmptyLines(entry.title));
     const institution = el("p");
-    appendLines(institution, entry.institutionLines || entry.institution);
+    appendLines(institution, nonEmptyLines(entry.institutionLines) || nonEmptyLines(entry.institution));
     item.append(title, institution);
     if (entry.note) item.append(el("span", "education-note", entry.note));
     list.append(item);
@@ -544,34 +561,64 @@ function renderAbout({ paragraphs = [], languages = [], education = [], opportun
 }
 
 function renderClosing(closing = {}, profile, fullName) {
-  byId("closing-eyebrow").textContent = closing.eyebrow || "";
-  heading(byId("closing-title"), closing);
-  appendLines(byId("closing-summary"), closing.summaryLines);
-  appendLinks(byId("closing-links"), closing.links);
+  const section = byId("contact");
+  const eyebrow = byId("closing-eyebrow");
+  const title = byId("closing-title");
+  const summary = byId("closing-summary");
+  const links = byId("closing-links");
   const button = byId("profile-button");
-  button.hidden = !profile?.summary;
-  if (!button.hidden) {
+
+  const eyebrowText = typeof closing.eyebrow === "string" ? closing.eyebrow.trim() : "";
+  const hasTitle = Boolean(
+    (typeof closing.titlePrimary === "string" && closing.titlePrimary.trim()) ||
+      (typeof closing.titleEmphasis === "string" && closing.titleEmphasis.trim()),
+  );
+  const summaryLines = nonEmptyLines(closing.summaryLines);
+  const hasProfile = Boolean(
+    typeof profile?.summary === "string" && profile.summary.trim(),
+  );
+
+  eyebrow.textContent = eyebrowText;
+  eyebrow.hidden = !eyebrowText;
+  heading(title, closing);
+  title.hidden = !hasTitle;
+  if (!hasTitle) {
+    section.removeAttribute("aria-labelledby");
+    section.setAttribute("aria-label", eyebrowText || "Contact");
+  }
+  if (summaryLines) appendLines(summary, summaryLines);
+  summary.hidden = !summaryLines;
+  appendLinks(links, closing.links);
+
+  button.hidden = !hasProfile;
+  if (hasProfile) {
     const label = el("span");
-    appendLines(label, closing.buttonLines || ["Get the", "short version"]);
+    appendLines(
+      label,
+      nonEmptyLines(closing.buttonLines) || ["Get the", "short version"],
+    );
     button.append(label, decoration("↗"));
     byId("profile-eyebrow").textContent = profile.eyebrow || fullName.toUpperCase();
     byId("profile-title").textContent = profile.title || "The short version.";
     byId("profile-summary").textContent = profile.summary;
     byId("copy-profile-label").textContent = profile.copyLabel || "Copy introduction";
   }
+
+  section.hidden =
+    !eyebrowText && !hasTitle && !summaryLines && links.hidden && !hasProfile;
 }
 
 function hydrateFromConfig(config) {
   if (!config?.brand?.firstName && !config?.brand?.lastName) return;
   const fullName = renderIdentity(config.brand, config.meta);
   renderSections(config);
+  renderClosing(config.closing, config.profileDialog, fullName);
   renderHero(config.brand, config.hero);
   renderOrbit(config.orbital);
   if (!byId("work").hidden) renderWork(config.work);
   if (!byId("expertise").hidden) renderExpertise(config.expertise);
   if (!byId("credentials").hidden) renderCredentials(config.credentials);
   if (!byId("about").hidden) renderAbout(config.about);
-  renderClosing(config.closing, config.profileDialog, fullName);
   byId("load-notice").hidden = true;
   byId("site").hidden = false;
   fitName();
